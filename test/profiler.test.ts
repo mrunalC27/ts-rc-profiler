@@ -410,3 +410,10 @@ test("an unknown command still fails with the usage on standard error", () => {
   assert.match(result.err, /usage: runtimeconditions-typescript-profiler /);
   assert.equal(result.out, "");
 });
+
+test("a missing or unknown command says what is wrong, with usage only once", () => {
+  const missing = invoke([]).err;
+  assert.match(missing, /^runtimeconditions: error: usage: a command is required\nusage: /);
+  assert.doesNotMatch(missing, /usage: usage:/);
+  assert.match(invoke(["frobnicate"]).err, /^runtimeconditions: error: usage: unknown command frobnicate\nusage: /);
+});
