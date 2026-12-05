@@ -75,7 +75,7 @@ export function run(args: string[], streams: Streams): number {
     }
     const [command, ...rest] = args[0] === "profile" ? args.slice(1) : args;
     if (!command || !(command in OPTIONS)) {
-      throw new ProfilerError("usage", `${command ? `unknown command ${command}` : "a command is required"}\n${usage()}`);    
+      throw new ProfilerError("usage", `${command ? `unknown command ${command}` : "a command is required"}\n${usage()}`);
     }
     const values = parse(rest, OPTIONS[command]!);
     const project = resolve(required(values, "--project"));
