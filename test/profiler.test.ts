@@ -417,3 +417,21 @@ test("a missing or unknown command says what is wrong, with usage only once", ()
   assert.doesNotMatch(missing, /usage: usage:/);
   assert.match(invoke(["frobnicate"]).err, /^runtimeconditions: error: usage: unknown command frobnicate\nusage: /);
 });
+
+test("the usage names the command the way it was run", () => {
+  const before = process.env.RC_COMMAND_PREFIX;
+  try {
+    delete process.env.RC_COMMAND_PREFIX;
+    assert.match(invoke(["--help"]).out, /^usage: runtimeconditions-typescript-profiler \[profile\] verify-bindings /);
+    process.env.RC_COMMAND_PREFIX = "rc profile typescript";
+    const help = invoke(["--help"]).out;
+    assert.match(help, /^usage: rc profile typescript verify-bindings /);
+    assert.doesNotMatch(help, /runtimeconditions-typescript-profiler|\[profile\]/);
+  } finally {
+    if (before === undefined) {
+      delete process.env.RC_COMMAND_PREFIX;
+    } else {
+      process.env.RC_COMMAND_PREFIX = before;
+    }
+  }
+});

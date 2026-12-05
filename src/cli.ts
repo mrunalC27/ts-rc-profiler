@@ -7,9 +7,14 @@ import { ProfilerError } from "./errors.js";
 import { Extractor, projectFiles } from "./extract.js";
 import { buildProfile, profileYaml } from "./profile.js";
 
-const USAGE = `usage: runtimeconditions-typescript-profiler [profile] verify-bindings --project DIR [--json]
-       runtimeconditions-typescript-profiler [profile] generate --project DIR --name NAME --workload-uri URI [--workload-version VERSION] [--out FILE] [--json]
-       runtimeconditions-typescript-profiler --version [--json]`;
+function usage(): string {
+  const prefix = process.env.RC_COMMAND_PREFIX;
+  const name = prefix || "runtimeconditions-typescript-profiler";
+  const profile = prefix ? "" : "[profile] ";
+  return `usage: ${name} ${profile}verify-bindings --project DIR [--json]
+       ${name} ${profile}generate --project DIR --name NAME --workload-uri URI [--workload-version VERSION] [--out FILE] [--json]
+       ${name} --version [--json]`;
+}
 
 export interface Streams {
   out: (text: string) => void;
@@ -26,14 +31,14 @@ function parse(args: string[], allowed: string[]): Map<string, string> {
   for (let index = 0; index < args.length; index += 1) {
     const flag = args[index]!;
     if (!allowed.includes(flag) || values.has(flag)) {
-      throw new ProfilerError("usage", `unexpected argument ${flag}\n${USAGE}`);
+      throw new ProfilerError("usage", `unexpected argument ${flag}\n${usage()}`);
     }
     if (flag === "--json") {
       values.set(flag, "true");
     } else {
       const value = args[(index += 1)];
       if (value === undefined) {
-        throw new ProfilerError("usage", `${flag} needs a value\n${USAGE}`);
+        throw new ProfilerError("usage", `${flag} needs a value\n${usage()}`);
       }
       values.set(flag, value);
     }
@@ -44,7 +49,7 @@ function parse(args: string[], allowed: string[]): Map<string, string> {
 function required(values: Map<string, string>, flag: string): string {
   const value = values.get(flag);
   if (!value) {
-    throw new ProfilerError("usage", `${flag} is required\n${USAGE}`);
+    throw new ProfilerError("usage", `${flag} is required\n${usage()}`);
   }
   return value;
 }
@@ -65,12 +70,13 @@ export function run(args: string[], streams: Streams): number {
       return 0;
     }
     if (wantsHelp(args)) {
-      streams.out(`${USAGE}\n`);
+      streams.out(`${usage()}\n`);
       return 0;
     }
     const [command, ...rest] = args[0] === "profile" ? args.slice(1) : args;
     if (!command || !(command in OPTIONS)) {
-      throw new ProfilerError("usage", `${command ? `unknown command ${command}` : "a command is required"}\n${USAGE}`);    }
+      throw new ProfilerError("usage", `${command ? `unknown command ${command}` : "a command is required"}\n${usage()}`);    
+    }
     const values = parse(rest, OPTIONS[command]!);
     const project = resolve(required(values, "--project"));
     const identity =
