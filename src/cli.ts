@@ -116,7 +116,7 @@ export function run(args: string[], streams: Streams): number {
     streams.err(
       json
         ? `${JSON.stringify({ error: { stage: known ? error.stage : "internal", message: (error as Error).message, ...(known && error.location ? { location: error.location } : {}) } })}\n`
-        : `${known ? error.toString() : `error: ${(error as Error).message}`}\n`,
+        : `${known ? error.toString() : `runtimeconditions: error: ${(error as Error).message}`}\n`,
     );
     return 1;
   }

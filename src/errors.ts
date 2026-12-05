@@ -8,7 +8,7 @@ export class ProfilerError extends Error {
   }
 
   override toString(): string {
-    return `error: ${this.stage}: ${this.location ? `${this.location}: ` : ""}${this.message}`;
+    return `runtimeconditions: error: ${ this.stage }: ${this.location ? `${this.location}: ` : ""}${this.message}`;
   }
 }
 
