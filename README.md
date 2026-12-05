@@ -75,8 +75,9 @@ The `profile` word is optional. The same commands run as `rc profile typescript 
 `rc profile typescript generate` when `rc` finds this package on `PATH` as `rc-profiler-typescript` or
 `runtimeconditions-typescript-profiler`.
 
-`--version --json` prints `{"name","version","coreSchemas"}`, which `rc` uses to check that the profiler supports the
-core schema it targets. With `--json`, a failure prints one `{"error":{"stage","message","location"}}` object to standard error.
+`--version --json` prints `{"name","version","coreSchemas"}`, which `rc` uses to check that the profiler supports the core schema it targets.
+
+Errors go to standard error and start with `runtimeconditions: error:`. With `--json`, a failure instead prints one `{"error":{"stage","message","location"}}` object. `--json` does not change a successful `generate`, which always produces YAML. When run through `rc`, the usage text shows `rc profile typescript`.
 
 ## What is verified
 

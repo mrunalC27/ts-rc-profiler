@@ -435,3 +435,9 @@ test("the usage names the command the way it was run", () => {
     }
   }
 });
+
+test("the workload version is left out when it is not given", () => {
+  const result = generate(fixture("cache"), [], "cache");
+  assert.equal(result.code, 0, result.err);
+  assert.match(result.out, /^workload:\n {2}uri: [^\n]+\nextensions:/m);
+});
