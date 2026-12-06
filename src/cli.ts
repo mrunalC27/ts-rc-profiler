@@ -72,7 +72,7 @@ export function run(args: string[], streams: Streams): number {
       streams.out(`${usage()}\n`);
       return 0;
     }
-    const [command, ...rest] = args[0] === "profile" ? args.slice(1) : args;
+    const [command, ...rest] = args;
     if (!command || !(command in OPTIONS)) {
       throw new ProfilerError("usage", `${command ? `unknown command ${command}` : "a command is required"}\n${usage()}`);
     }

@@ -24,7 +24,7 @@ function invoke(args: string[]): { code: number; out: string; err: string } {
 }
 
 function generate(project: string, extra: string[] = [], name = "workload") {
-  return invoke(["profile", "generate", "--project", project, "--name", name, "--workload-uri", `https://services.example.com/${name}`, ...extra]);
+  return invoke(["generate", "--project", project, "--name", name, "--workload-uri", `https://services.example.com/${name}`, ...extra]);
 }
 
 function fixture(workload: string): string {
@@ -106,13 +106,13 @@ test("a profile is identical on every run", () => {
 });
 
 test("verify-bindings lists the closure and marks what the workload imports", () => {
-  const cache = invoke(["profile", "verify-bindings", "--project", fixture("cache")]);
+  const cache = invoke(["verify-bindings", "--project", fixture("cache")]);
   assert.equal(cache.code, 0, cache.err);
   assert.match(cache.out, /^@runtimeconditions\/common-integrations@0\.1\.0 https:\/\/runtimeconditions\.io\/extensions\/common-integrations\//m);
   assert.match(cache.out, /^@runtimeconditions\/env-configuration@0\.1\.0 /m);
   assert.doesNotMatch(cache.out, /\(dependency\)/);
 
-  const api = JSON.parse(invoke(["profile", "verify-bindings", "--project", fixture("api"), "--json"]).out);
+  const api = JSON.parse(invoke(["verify-bindings", "--project", fixture("api"), "--json"]).out);
   assert.deepEqual(
     api.bindings.map((item: any) => [item.package, item.direct]),
     [["@runtimeconditions/common-integrations", true]],
@@ -178,7 +178,7 @@ test("a dependency without an installed binding package fails the closure check"
   try {
     rmSync(join(root, COMMON), { recursive: true });
     mkdirSync(join(root, "node_modules/@runtimeconditions/common-integrations"), { recursive: true });
-    const result = invoke(["profile", "verify-bindings", "--project", project]);
+    const result = invoke(["verify-bindings", "--project", project]);
     assert.equal(result.code, 1);
     assert.match(result.err, /error: bindings: @runtimeconditions\/env-configuration@0\.1\.0: the dependency https:\/\/runtimeconditions\.io\/extensions\/common-integrations\/v1alpha1\/runtimeconditions\.extension\.yaml has no installed binding package/);
   } finally {
@@ -225,9 +225,9 @@ test("a workload with no installed binding finds no declarations", () => {
 
 test("the command line rejects bad arguments and reports its version", () => {
   assert.equal(invoke([]).code, 1);
-  assert.match(invoke(["profile", "generate", "--project", "x", "--bogus", "1"]).err, /unexpected argument --bogus/);
-  assert.match(invoke(["profile", "generate", "--project", "x"]).err, /--name is required/);
-  assert.match(invoke(["profile", "verify-bindings", "--project", "/no/such/directory"]).err, /does not exist/);
+  assert.match(invoke(["generate", "--project", "x", "--bogus", "1"]).err, /unexpected argument --bogus/);
+  assert.match(invoke(["generate", "--project", "x"]).err, /--name is required/);
+  assert.match(invoke(["verify-bindings", "--project", "/no/such/directory"]).err, /does not exist/);
   const version = invoke(["--version"]);
   assert.equal(version.code, 0);
   assert.equal(version.out.trim(), JSON.parse(readFileSync(join(FIXTURES, "../../package.json"), "utf-8")).version);
@@ -241,12 +241,6 @@ test("every fixture workload has an expectation or a rejection", () => {
   const known = new Set(["cache", "api", "boundary", ...REJECTED.map(([name]) => name)]);
   assert.deepEqual(readdirSync(join(FIXTURES, "workloads")).filter((name) => !known.has(name)), []);
   assert.ok(existsSync(join(FIXTURES, ENV, "package.json")));
-});
-
-test("the profile prefix is optional so rc can pass subcommands straight through", () => {
-  const result = invoke(["generate", "--project", fixture("cache"), "--name", "cache", "--workload-uri", "https://services.example.com/cache", "--workload-version", "1.0.0"]);
-  assert.equal(result.code, 0, result.err);
-  assert.equal(result.out, expected("cache"));
 });
 
 test("--version --json reports the name, version, and supported core schemas", () => {
@@ -389,7 +383,7 @@ test("extensionReference shortens https ids and leaves other ids whole", () => {
 });
 
 test("--help and -h print the usage and succeed", () => {
-  for (const args of [["--help"], ["-h"], ["profile", "--help"], ["generate", "--help"], ["profile", "generate", "-h"], ["verify-bindings", "--project", ".", "--help"]]) {
+  for (const args of [["--help"], ["-h"], ["generate", "--help"], ["generate", "-h"], ["verify-bindings", "--project", ".", "--help"]]) {
     const result = invoke(args);
     assert.equal(result.code, 0, args.join(" "));
     assert.match(result.out, /^usage: runtimeconditions-typescript-profiler /, args.join(" "));
@@ -409,6 +403,12 @@ test("an unknown command still fails with the usage on standard error", () => {
   assert.equal(result.code, 1);
   assert.match(result.err, /usage: runtimeconditions-typescript-profiler /);
   assert.equal(result.out, "");
+});
+
+test("the profile word is not a command of the profiler, because rc handles it", () => {
+  const result = invoke(["profile", "generate"]);
+  assert.equal(result.code, 1);
+  assert.match(result.err, /unknown command profile/);
 });
 
 test("a missing or unknown command says what is wrong, with usage only once", () => {
