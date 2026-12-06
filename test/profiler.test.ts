@@ -422,11 +422,13 @@ test("the usage names the command the way it was run", () => {
   const before = process.env.RC_COMMAND_PREFIX;
   try {
     delete process.env.RC_COMMAND_PREFIX;
-    assert.match(invoke(["--help"]).out, /^usage: runtimeconditions-typescript-profiler \[profile\] verify-bindings /);
+    assert.match(invoke(["--help"]).out, /^usage: runtimeconditions-typescript-profiler verify-bindings /);
     process.env.RC_COMMAND_PREFIX = "rc profile typescript";
     const help = invoke(["--help"]).out;
     assert.match(help, /^usage: rc profile typescript verify-bindings /);
     assert.doesNotMatch(help, /runtimeconditions-typescript-profiler|\[profile\]/);
+    assert.match(invoke([]).err, /^rc profile typescript: error: usage: a command is required\n/);
+    assert.match(invoke(["generate", "--project", "/no/such/dir", "--name", "a", "--workload-uri", "u"]).err, /^rc profile typescript: error: usage: the project directory/);
   } finally {
     if (before === undefined) {
       delete process.env.RC_COMMAND_PREFIX;

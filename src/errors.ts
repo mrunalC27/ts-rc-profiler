@@ -1,3 +1,7 @@
+export function errorPrefix(): string {
+  return process.env.RC_COMMAND_PREFIX || "runtimeconditions";
+}
+
 export class ProfilerError extends Error {
   constructor(
     readonly stage: string,
@@ -8,7 +12,7 @@ export class ProfilerError extends Error {
   }
 
   override toString(): string {
-    return `runtimeconditions: error: ${ this.stage}: ${this.location ? `${this.location}: ` : ""}${this.message}`;
+    return `${errorPrefix()}: error: ${this.stage}: ${this.location ? `${this.location}: ` : ""}${this.message}`;
   }
 }
 
