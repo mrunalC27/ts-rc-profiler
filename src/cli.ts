@@ -3,13 +3,12 @@ import { dirname, join, resolve } from "node:path";
 
 import { Catalog, type Binding } from "./bindings.js";
 import { CORE_SCHEMA_VERSION } from "./schema.js";
-import { errorPrefix, ProfilerError } from "./errors.js";
+import { commandName, ProfilerError } from "./errors.js";
 import { Extractor, projectFiles } from "./extract.js";
 import { buildProfile, profileYaml } from "./profile.js";
 
 function usage(): string {
-  const prefix = process.env.RC_COMMAND_PREFIX;
-  const name = prefix || "runtimeconditions-typescript-profiler";
+  const name = commandName();
   return `usage: ${name} verify-bindings --project DIR [--json]
        ${name} generate --project DIR --name NAME --workload-uri URI [--workload-version VERSION] [--out FILE] [--json]
        ${name} --version [--json]`;
@@ -120,7 +119,7 @@ export function run(args: string[], streams: Streams): number {
     streams.err(
       json
         ? `${JSON.stringify({ error: { stage: known ? error.stage : "internal", message: (error as Error).message, ...(known && error.location ? { location: error.location } : {}) } })}\n`
-        : `${known ? error.toString() : `${errorPrefix()}: error: ${(error as Error).message}`}\n`,
+        : `${known ? error.toString() : `${commandName()}: error: ${(error as Error).message}`}\n`,
     );
     return 1;
   }

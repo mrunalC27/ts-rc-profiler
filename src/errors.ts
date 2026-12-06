@@ -1,5 +1,5 @@
-export function errorPrefix(): string {
-  return process.env.RC_COMMAND_PREFIX || "runtimeconditions";
+export function commandName(): string {
+  return process.env.RC_COMMAND_PREFIX || "runtimeconditions-typescript-profiler";
 }
 
 export class ProfilerError extends Error {
@@ -12,7 +12,7 @@ export class ProfilerError extends Error {
   }
 
   override toString(): string {
-    return `${errorPrefix()}: error: ${this.stage}: ${this.location ? `${this.location}: ` : ""}${this.message}`;
+    return `${commandName()}: error: ${this.stage}: ${this.location ? `${this.location}: ` : ""}${this.message}`;
   }
 }
 

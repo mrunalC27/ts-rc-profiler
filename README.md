@@ -78,9 +78,8 @@ same commands run as `rc profile typescript verify-bindings` and `rc profile typ
 `--version --json` prints `{"name","version","coreSchemas"}`, which `rc` uses to check that the profiler supports the
 core schema it targets.
 
-Errors go to standard error and start with `runtimeconditions: error:`, or with the command `rc` ran, as in
-`rc profile typescript: error:`. With `--json`, a failure instead prints one `{"error":{"stage","message","location"}}`
-object. `--json` does not change a successful `generate`, which always produces YAML.
+Errors go to standard error and start with the command that was run: `runtimeconditions-typescript-profiler: error:`,
+or `rc profile typescript: error:` when `rc` ran it. With `--json`, a failure instead prints one `{"error":{"stage","message","location"}}` object. `--json` does not change a successful `generate`, which always produces YAML.
 
 ## What is verified
 
